@@ -415,6 +415,14 @@ html[data-theme="light"] .text-accent { color: var(--accent) !important; }
 
 /* Mobile: AI commentary scrolls with the page */
 @media (max-width: 767px) {
+  /* 44px minimum touch targets on mobile */
+  .theme-toggle, .account-group, .password-wrap button { min-height:44px; min-width:44px; }
+  .btn-sm { min-height:44px; }
+  .page-wrap button.underline,
+  .page-wrap button.text-xs,
+  .page-wrap a.text-xs,
+  .page-wrap a.text-sm,
+  .page-wrap button.rounded-full { min-height:44px; min-width:44px; padding-top:10px; padding-bottom:10px; display:inline-flex; align-items:center; justify-content:center; }
   [data-panel="commentary"] ul.max-h-64 { max-height:none; overflow-y:visible; }
   [aria-label="Answer history"] { height:auto; max-height:none; overflow-y:visible; }
   .card-strong .grid.grid-cols-3 { grid-template-columns:1fr; }
