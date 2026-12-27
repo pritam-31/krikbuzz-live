@@ -6,9 +6,9 @@
  * cached, so offline use is read-only and cannot desync authoritative state.
  * On reconnect the page invalidates queries and the WS hook replays via ?since=.
  */
-const SHELL_CACHE = 'krikbuzz-shell-v2';
-const ASSET_CACHE = 'krikbuzz-assets-v2';
-const SCORE_CACHE = 'krikbuzz-score-v2';
+const SHELL_CACHE = 'krikbuzz-shell-v3';
+const ASSET_CACHE = 'krikbuzz-assets-v3';
+const SCORE_CACHE = 'krikbuzz-score-v3';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -49,15 +49,12 @@ async function networkFirstWithCache(request, cacheName, cacheKey) {
   try {
     const fresh = await fetch(request);
     if (fresh.ok) {
-      const body = await fresh.clone().text();
+      const body = await fresh.clone().arrayBuffer();
       await cache.put(cacheKey, new Response(body, {
         status: 200,
         headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '0' },
       }));
-      return new Response(body, {
-        status: fresh.status,
-        headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '0' },
-      });
+      return fresh;
     }
     return fresh;
   } catch (_) {
@@ -95,10 +92,20 @@ self.addEventListener('fetch', (event) => {
   // Immutable built assets: cache first.
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then((hit) => hit || fetch(request).then((res) => {
-        if (res.ok) caches.open(ASSET_CACHE).then((c) => c.put(request, res.clone()));
-        return res;
-      }))
+      caches.match(request).then(async (hit) => {
+        if (hit) return hit;
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(ASSET_CACHE);
+          const body = await response.clone().arrayBuffer();
+          await cache.put(request, new Response(body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: response.headers,
+          }));
+        }
+        return response;
+      }).catch(() => fetch(request))
     );
     return;
   }
