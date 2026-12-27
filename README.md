@@ -24,7 +24,8 @@ AI-powered real-time cricket match centre built for India AI Open Round 2 (solo,
 > All verification below was executed against the **local running backend**
 > `http://localhost:4000` (frontend `http://localhost:5173`) with real MongoDB.
 > Deployment steps to publish a `https://` / `wss://` link are in
-> [`docs/DEPLOY.md`](docs/DEPLOY.md), and `npm run smoke -- <LIVE_URL>` /
+> [`docs/RAILWAY.md`](docs/RAILWAY.md) (recommended: single Railway service)
+> and [`docs/DEPLOY.md`](docs/DEPLOY.md), and `npm run smoke -- <LIVE_URL>` /
 > `BASE_URL=<LIVE_URL> npm run load` target any deployed backend directly.
 
 | Item | Value |
@@ -107,7 +108,7 @@ automatically; the simulator has a single MongoDB-backed lease owner.
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `VITE_API_URL` | `http://localhost:4000` or `https://your-backend` | REST base URL; also derives `ws:`/`wss:` for WebSocket |
+| `VITE_API_URL` | `http://localhost:4000`, `https://your-backend`, or `same-origin` | REST base URL; also derives `ws:`/`wss:` for WebSocket. `same-origin` uses the current host (Railway single-service deploy) |
 
 ---
 

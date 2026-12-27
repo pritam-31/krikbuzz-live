@@ -10,9 +10,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 export function websocketBase() {
-  return String(import.meta.env.VITE_API_URL || 'http://localhost:4000')
-    .replace(/^http/, 'ws')
-    .replace(/\/$/, '');
+  const raw = String(import.meta.env.VITE_API_URL || 'http://localhost:4000');
+  if (raw === 'same-origin' || raw === '/') {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${window.location.host}`;
+  }
+  return raw.replace(/^http/, 'ws').replace(/\/$/, '');
 }
 
 export function useMatchSocket({

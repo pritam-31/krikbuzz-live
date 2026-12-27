@@ -3,6 +3,8 @@
  * Safe to require from Supertest tests.
  */
 const express = require('express');
+const path = require('path');
+const fs = require('fs');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
@@ -49,6 +51,18 @@ function createApp() {
   app.use('/api/matches', matchRoutes);
 
   app.use('/api/', (req, res) => res.status(404).json({ success: false, error: 'Not found' }));
+
+  // Single-origin production deploy (Railway): if client/dist was built, serve
+  // the SPA from the same backend URL so REST + `wss://` share one origin.
+  const clientDist = path.resolve(__dirname, '../../../client/dist');
+  if (process.env.NODE_ENV !== 'test' && fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist, { index: false }));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/ws/')) return next();
+      return res.sendFile(path.join(clientDist, 'index.html'));
+    });
+  }
+
   app.use(errorHandler);
 
   return app;

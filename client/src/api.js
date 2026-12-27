@@ -3,8 +3,15 @@ import axios from 'axios';
 
 const LAST_SCORE_KEY = 'krikbuzz-last-score';
 
+// `same-origin` (or `/`) is used for the single-service Railway deploy where
+// Express serves both the built frontend and API/WS on one URL.
+const configuredBase = import.meta.env.VITE_API_URL;
+const baseURL = configuredBase === 'same-origin' || configuredBase === '/'
+  ? ''
+  : (configuredBase || 'http://localhost:4000');
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000',
+  baseURL,
   timeout: 10000,
 });
 
