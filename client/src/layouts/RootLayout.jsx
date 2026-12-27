@@ -83,7 +83,6 @@ export default function RootLayout() {
           </div>
         </div>
       </div>}
-      <footer className={`site-footer${isAuthenticated ? ' has-bottom-nav' : ''}`}><div><Link to="/" className="footer-brand">krikbuzz<span>live</span></Link><span>Every ball. Every moment.</span></div><span>India AI Open · {new Date().getFullYear()}</span></footer>
       <ScrollRestoration />
     </div>
   );
