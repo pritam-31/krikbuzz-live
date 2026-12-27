@@ -165,7 +165,7 @@ export default function PredictionsPage() {
         {!loadingTarget && !targetError && target && (
           <form onSubmit={submit} aria-busy={mutation.isPending}>
             {paused && (
-              <p role="status" className="mb-3 rounded-lg border border-warning bg-warning-soft p-3 text-sm text-amber-200">
+              <p role="status" className="mb-3 rounded-lg border border-warning bg-warning-soft p-3 text-sm text-warning">
                 Predictions are paused while the match status is <strong>{target.status}</strong>. They reopen when the match is live again.
               </p>
             )}

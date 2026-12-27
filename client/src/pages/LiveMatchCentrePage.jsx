@@ -40,9 +40,9 @@ function ballLabel(ball) {
 }
 
 function ballClass(ball) {
-  if (ball.wicket) return 'bg-red-500/20 text-danger border-red-500/50';
+  if (ball.wicket) return 'bg-danger-soft text-danger border-danger';
   if (ball.ballType === 'FOUR' || ball.ballType === 'SIX') return 'bg-warning-soft text-warning border-warning';
-  if (ball.ballType === 'WIDE' || ball.ballType === 'NO_BALL') return 'bg-amber-500/15 text-warning border-amber-500/40';
+  if (ball.ballType === 'WIDE' || ball.ballType === 'NO_BALL') return 'bg-warning-soft text-warning border-warning';
   return 'bg-subtle text-token border-token-strong';
 }
 

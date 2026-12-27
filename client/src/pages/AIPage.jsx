@@ -177,7 +177,7 @@ export default function AIPage() {
           if (message.role === 'user') {
             return (
               <div key={message.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-accent/40 bg-accent-soft px-3 py-2">
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-accent-soft-border bg-accent-soft px-3 py-2">
                   <p className="whitespace-pre-wrap text-sm text-token">{message.text}</p>
                   <p className="mt-1 text-right text-xs text-muted-token">{formatTime(message.at)}</p>
                 </div>

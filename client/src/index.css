@@ -428,3 +428,6 @@ html[data-theme="light"] .text-accent { color: var(--accent) !important; }
 .border-warning { border-color: color-mix(in srgb, var(--warning) 45%, transparent) !important; }
 .bg-danger-soft { background-color: var(--danger-soft) !important; }
 .bg-warning-soft { background-color: color-mix(in srgb, var(--warning) 12%, transparent) !important; }
+
+.bg-success { background-color: var(--success) !important; }
+.bg-faint { background-color: var(--text-faint) !important; }

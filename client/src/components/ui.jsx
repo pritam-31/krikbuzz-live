@@ -76,7 +76,7 @@ export function Badge({ children, tone = 'slate', className = '' }) {
     green: 'border-accent-soft-border bg-accent-soft text-accent',
     amber: 'border-warning bg-warning-soft text-warning',
     red: 'border-danger bg-danger-soft text-danger',
-    blue: 'border-accent/40 bg-accent/10 text-accent',
+    blue: 'border-accent-soft-border bg-accent-soft text-accent',
   };
   return <span className={`badge ${tones[tone] || tones.slate} ${className}`}>{children}</span>;
 }

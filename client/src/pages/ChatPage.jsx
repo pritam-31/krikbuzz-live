@@ -318,7 +318,7 @@ export default function ChatPage() {
                   ? 'border-indicator/30 bg-indicator/15 text-accent'
                   : 'border-token bg-subtle text-token'
               }`}>
-                <div className={`mb-1 flex items-center gap-2 text-xs ${own ? 'text-accent/80' : 'text-muted-token'}`}>
+                <div className={`mb-1 flex items-center gap-2 text-xs ${own ? 'text-accent' : 'text-muted-token'}`}>
                   <span className="font-semibold">{own ? 'You' : (message.username || 'Fan')}</span>
                   <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
                 </div>

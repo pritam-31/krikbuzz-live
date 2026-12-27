@@ -278,7 +278,7 @@ export default function AdminPage() {
             <Badge
               tone={match.status === 'live' ? 'green' : match.status === 'break' ? 'amber' : 'slate'}
             >
-              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${match.status === 'live' ? 'animate-pulse bg-indicator' : 'bg-slate-400'}`} />
+              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${match.status === 'live' ? 'animate-pulse bg-success' : 'bg-faint'}`} />
               {(match.status || 'live').toUpperCase()}
             </Badge>
             <span className="text-xs text-faint-token">matchId: {match.matchId || MATCH_ID}</span>
