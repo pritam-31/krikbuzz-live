@@ -393,3 +393,42 @@ html[data-theme="light"] .bg-red-950\/30, html[data-theme="light"] .bg-red-950\/
 html[data-theme="light"] .border-red-500\/40, html[data-theme="light"] .border-red-500\/50, html[data-theme="light"] .border-wicket\/40, html[data-theme="light"] .border-wicket\/50, html[data-theme="light"] .border-wicket\/60 { border-color: #efb3ae !important; }
 html[data-theme="light"] .bg-accent\/20 { background-color: var(--accent-soft) !important; }
 html[data-theme="light"] .text-accent { color: var(--accent) !important; }
+
+/* Semantic utility classes (token-backed) */
+.text-token { color: var(--text) !important; }
+.text-muted-token { color: var(--text-muted) !important; }
+.text-faint-token { color: var(--text-faint) !important; }
+.bg-subtle { background-color: var(--surface-soft) !important; }
+.border-token { border-color: var(--border) !important; }
+.border-token-strong { border-color: var(--border-strong) !important; }
+.border-accent-soft-border { border-color: color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+.text-accent { color: var(--accent) !important; }
+.bg-accent-soft { background-color: var(--accent-soft) !important; }
+
+/* Minimum type scale: body >=14px, labels >=12px in content areas */
+.card p, .card li, .card span, .card small { font-size: max(12px, 1em); }
+.card p.text-xs, .card li.text-xs, .card span.text-xs, .text-xs { font-size: 12px; }
+.card p.text-sm, .card li.text-sm, .card span.text-sm, .text-sm { font-size: 14px; }
+.stat-label { font-size: 12px; }
+.badge { font-size: 12px; }
+.eyebrow { font-size: 12px; }
+
+/* Mobile: AI commentary scrolls with the page */
+@media (max-width: 767px) {
+  [data-panel="commentary"] ul.max-h-64 { max-height:none; overflow-y:visible; }
+  [aria-label="Answer history"] { height:auto; max-height:none; overflow-y:visible; }
+  .card-strong .grid.grid-cols-3 { grid-template-columns:1fr; }
+}
+/* Desktop max-width containers instead of stretched mobile layout */
+@media (min-width: 1024px) {
+  .page-wrap > section:not(.home-page) { max-width: 1200px; }
+}
+
+/* Semantic status tokens */
+.text-danger { color: var(--danger) !important; }
+.text-warning { color: var(--warning) !important; }
+.text-success { color: var(--success) !important; }
+.border-danger { border-color: color-mix(in srgb, var(--danger) 45%, transparent) !important; }
+.border-warning { border-color: color-mix(in srgb, var(--warning) 45%, transparent) !important; }
+.bg-danger-soft { background-color: var(--danger-soft) !important; }
+.bg-warning-soft { background-color: color-mix(in srgb, var(--warning) 12%, transparent) !important; }

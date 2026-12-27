@@ -37,9 +37,9 @@ function providerLabel(provider) {
 }
 
 function providerClasses(provider) {
-  if (provider === 'template') return 'border-amber-500/40 bg-amber-500/10 text-amber-300';
-  if (provider === 'rules') return 'border-navy-600 bg-navy-800/70 text-slate-300';
-  return 'border-indicator/40 bg-indicator/10 text-indicator';
+  if (provider === 'template') return 'border-warning bg-warning-soft text-warning';
+  if (provider === 'rules') return 'border-token-strong bg-subtle text-token';
+  return 'border-accent-soft-border bg-accent-soft text-accent';
 }
 
 function formatTime(value) {
@@ -177,9 +177,9 @@ export default function AIPage() {
           if (message.role === 'user') {
             return (
               <div key={message.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-accent/40 bg-accent/20 px-3 py-2">
-                  <p className="whitespace-pre-wrap text-sm text-slate-100">{message.text}</p>
-                  <p className="mt-1 text-right text-[10px] text-slate-400">{formatTime(message.at)}</p>
+                <div className="max-w-[85%] rounded-2xl rounded-br-sm border border-accent/40 bg-accent-soft px-3 py-2">
+                  <p className="whitespace-pre-wrap text-sm text-token">{message.text}</p>
+                  <p className="mt-1 text-right text-xs text-muted-token">{formatTime(message.at)}</p>
                 </div>
               </div>
             );
@@ -187,8 +187,8 @@ export default function AIPage() {
           if (message.role === 'error') {
             return (
               <div key={message.id} data-message-role="error" className="flex justify-start">
-                <div role="alert" className="max-w-[90%] rounded-2xl rounded-bl-sm border border-red-500/40 bg-red-500/10 px-3 py-2">
-                  <p className="text-sm text-red-200">{message.text}</p>
+                <div role="alert" className="max-w-[90%] rounded-2xl rounded-bl-sm border border-danger bg-danger-soft px-3 py-2">
+                  <p className="text-sm text-danger">{message.text}</p>
                   <div className="mt-2 flex items-center gap-3">
                     <button
                       type="button"
@@ -198,7 +198,7 @@ export default function AIPage() {
                     >
                       Retry
                     </button>
-                    {message.at && <span className="text-[10px] text-slate-500">{formatTime(message.at)}</span>}
+                    {message.at && <span className="text-xs text-faint-token">{formatTime(message.at)}</span>}
                   </div>
                 </div>
               </div>
@@ -206,33 +206,33 @@ export default function AIPage() {
           }
           return (
             <div key={message.id} className="flex justify-start">
-              <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-navy-600 bg-navy-900/80 px-3 py-2">
+              <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-token-strong bg-subtle px-3 py-2">
                 <div className="mb-1 flex items-center justify-between gap-3">
-                  <span className="text-[10px] uppercase tracking-wide text-slate-500">
+                  <span className="text-xs uppercase tracking-wide text-faint-token">
                     {message.intent ? message.intent.replace(/_/g, ' ') : 'Assistant'}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className={`badge ${providerClasses(message.provider)}`}>
                       {providerLabel(message.provider)}
                     </span>
-                    {message.at && <span className="text-[10px] text-slate-500">{formatTime(message.at)}</span>}
+                    {message.at && <span className="text-xs text-faint-token">{formatTime(message.at)}</span>}
                   </div>
                 </div>
-                <p className="text-sm leading-relaxed text-slate-100">{message.text}</p>
+                <p className="text-sm leading-relaxed text-token">{message.text}</p>
               </div>
             </div>
           );
         })}
 
         {messages.length === 1 && !loading && (
-          <p data-empty-hint="true" className="pt-6 text-center text-xs text-slate-500">
+          <p data-empty-hint="true" className="pt-6 text-center text-xs text-faint-token">
             No questions yet — pick a suggestion below or type your own.
           </p>
         )}
 
         {loading && (
           <div data-message-role="loading" className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-sm border border-navy-600 bg-navy-900/80 px-3 py-2 text-sm text-slate-300">
+            <div className="rounded-2xl rounded-bl-sm border border-token-strong bg-subtle px-3 py-2 text-sm text-token">
               <span className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="inline-block h-2 w-2 animate-pulse rounded-full bg-indicator" />
                 Checking match data…
@@ -250,7 +250,7 @@ export default function AIPage() {
             type="button"
             disabled={loading}
             onClick={() => ask(suggestion)}
-            className="rounded-full border border-navy-600 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-accent hover:text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            className="rounded-full border border-token-strong px-2.5 py-1 text-xs text-token transition-colors hover:border-accent hover:text-token disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             {suggestion}
           </button>
@@ -258,7 +258,7 @@ export default function AIPage() {
       </div>
 
       <form onSubmit={onSubmit} aria-busy={loading}>
-        <label htmlFor="question" className="mb-1 block text-sm text-slate-300">Your question</label>
+        <label htmlFor="question" className="mb-1 block text-sm text-token">Your question</label>
         <div className="flex gap-2">
           <input
             id="question"
@@ -273,7 +273,7 @@ export default function AIPage() {
             {loading ? 'Thinking…' : 'Ask'}
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-slate-500">
+        <p className="mt-1 text-xs text-faint-token">
           {question.length}/{MAX_QUESTION_LENGTH} characters · answers are only verified match facts
         </p>
       </form>

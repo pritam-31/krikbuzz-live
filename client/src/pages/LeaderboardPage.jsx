@@ -69,7 +69,7 @@ export default function LeaderboardPage() {
       />
 
       {data?.updatedAt && (
-        <p className="-mt-2 text-xs text-slate-500">
+        <p className="-mt-2 text-xs text-faint-token">
           Updated {new Date(data.updatedAt).toLocaleTimeString([], { hour12: false })}
         </p>
       )}
@@ -77,14 +77,14 @@ export default function LeaderboardPage() {
       {isLoading && (
         <LoadingState label="Loading leaderboard">
           <div className="card overflow-hidden" aria-hidden="true">
-            <div className="flex gap-4 border-b border-navy-700 bg-navy-800/70 px-3 py-2.5">
+            <div className="flex gap-4 border-b border-token bg-subtle px-3 py-2.5">
               <Skeleton className="h-3 w-6" />
               <Skeleton className="h-3 w-24" />
               <Skeleton className="ml-auto h-3 w-12" />
               <Skeleton className="h-3 w-12" />
             </div>
             {Array.from({ length: 5 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-4 border-b border-navy-800 px-3 py-3.5 last:border-0">
+              <div key={index} className="flex items-center gap-4 border-b border-token px-3 py-3.5 last:border-0">
                 <Skeleton className="h-4 w-5" />
                 <Skeleton className="h-4 w-32 max-w-[40%]" />
                 <Skeleton className="ml-auto h-4 w-8" />
@@ -116,29 +116,29 @@ export default function LeaderboardPage() {
         <div className="card overflow-hidden" data-state="ready">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-navy-800 text-xs uppercase tracking-wide text-slate-400">
+              <thead className="bg-subtle text-xs uppercase tracking-wide text-muted-token">
                 <tr>
                   <th scope="col" className="w-12 px-3 py-2 text-left">#</th>
                   <th scope="col" className="px-3 py-2 text-left">Fan</th>
                   <th scope="col" className="hidden px-3 py-2 text-right sm:table-cell">Exact</th>
                   <th scope="col" className="hidden px-3 py-2 text-right sm:table-cell">Scored</th>
-                  <th scope="col" className="px-3 py-2 text-right text-indicator">Points</th>
+                  <th scope="col" className="px-3 py-2 text-right text-accent">Points</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-navy-800 bg-navy-900/60">
+              <tbody className="divide-y divide-navy-800 bg-subtle">
                 {rows.map((row) => (
                   <tr key={row.userId} className={row.rank <= 3 ? 'bg-indicator/[0.04]' : ''}>
-                    <td className="px-3 py-3 font-semibold tabular-nums text-slate-500">{row.rank}</td>
+                    <td className="px-3 py-3 font-semibold tabular-nums text-faint-token">{row.rank}</td>
                     <td className="max-w-[10rem] truncate px-3 py-3 sm:max-w-none">{row.name}</td>
-                    <td className="hidden px-3 py-3 text-right tabular-nums text-slate-400 sm:table-cell">{row.correctCount}</td>
-                    <td className="hidden px-3 py-3 text-right tabular-nums text-slate-400 sm:table-cell">{row.totalScored}</td>
-                    <td className="px-3 py-3 text-right font-bold tabular-nums text-indicator">{row.points}</td>
+                    <td className="hidden px-3 py-3 text-right tabular-nums text-muted-token sm:table-cell">{row.correctCount}</td>
+                    <td className="hidden px-3 py-3 text-right tabular-nums text-muted-token sm:table-cell">{row.totalScored}</td>
+                    <td className="px-3 py-3 text-right font-bold tabular-nums text-accent">{row.points}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="bg-navy-950/60 px-3 py-2 text-xs text-slate-500">
+          <p className="bg-subtle px-3 py-2 text-xs text-faint-token">
             {data.totalPlayers} ranked player{data.totalPlayers === 1 ? '' : 's'}
             {data.totalPages > 1 ? ` · page ${data.page}/${data.totalPages}` : ''}
           </p>

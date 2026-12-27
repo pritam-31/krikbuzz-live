@@ -60,10 +60,10 @@ export function PageHeader({ eyebrow, title, description, actions, className = '
     <header className={`flex flex-wrap items-start justify-between gap-3 ${className}`}>
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-indicator">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-accent">{eyebrow}</p>
         )}
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-slate-400">{description}</p>}
+        {description && <p className="mt-1 max-w-2xl text-sm text-muted-token">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -72,10 +72,10 @@ export function PageHeader({ eyebrow, title, description, actions, className = '
 
 export function Badge({ children, tone = 'slate', className = '' }) {
   const tones = {
-    slate: 'border-navy-600 bg-navy-800/70 text-slate-300',
-    green: 'border-indicator/40 bg-indicator/10 text-indicator',
-    amber: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-    red: 'border-wicket/50 bg-red-950/30 text-red-300',
+    slate: 'border-token-strong bg-subtle text-token',
+    green: 'border-accent-soft-border bg-accent-soft text-accent',
+    amber: 'border-warning bg-warning-soft text-warning',
+    red: 'border-danger bg-danger-soft text-danger',
     blue: 'border-accent/40 bg-accent/10 text-accent',
   };
   return <span className={`badge ${tones[tone] || tones.slate} ${className}`}>{children}</span>;
@@ -83,10 +83,10 @@ export function Badge({ children, tone = 'slate', className = '' }) {
 
 export function Stat({ label, value, hint, className = '', ...rest }) {
   return (
-    <div className={`rounded-lg border border-navy-700/80 bg-navy-950/50 p-3 ${className}`} {...rest}>
+    <div className={`rounded-lg border border-token bg-subtle p-3 ${className}`} {...rest}>
       <p className="stat-label">{label}</p>
       <p className="stat-value">{value ?? '—'}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs text-faint-token">{hint}</p>}
     </div>
   );
 }
@@ -94,15 +94,15 @@ export function Stat({ label, value, hint, className = '', ...rest }) {
 export function ConnectionBadge({ status = 'connecting', labels = {} }) {
   const defaultLabels = { live: 'Live', connecting: 'Connecting…', reconnecting: 'Reconnecting…' };
   const tone = status === 'live'
-    ? 'border-indicator/40 bg-indicator/10 text-indicator'
+    ? 'border-accent-soft-border bg-accent-soft text-accent'
     : status === 'reconnecting'
-      ? 'border-wicket/50 bg-red-950/30 text-red-300'
-      : 'border-amber-500/40 bg-amber-500/10 text-amber-300';
+      ? 'border-danger bg-danger-soft text-danger'
+      : 'border-warning bg-warning-soft text-warning';
   const dot = status === 'live'
     ? 'bg-indicator animate-pulse'
     : status === 'reconnecting'
       ? 'bg-wicket'
-      : 'bg-amber-400';
+      : 'bg-warning';
   return (
     <span role="status" aria-live="polite" data-state={status} className={`badge ${tone}`}>
       <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dot}`} />
@@ -117,11 +117,11 @@ export function ConnectionBadge({ status = 'connecting', labels = {} }) {
 export function ErrorState({ title = 'Could not load', message, onRetry, retryLabel = 'Retry', className = '' }) {
   return (
     <div role="alert" data-state="error" className={`card card-pad text-center ${className}`}>
-      <div aria-hidden="true" className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-wicket/15 text-lg text-wicket">
+      <div aria-hidden="true" className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-danger-soft text-lg text-danger">
         !
       </div>
-      <h2 className="mt-3 font-semibold text-slate-100">{title}</h2>
-      {message && <p className="mt-1 break-words text-sm text-slate-400">{message}</p>}
+      <h2 className="mt-3 font-semibold text-token">{title}</h2>
+      {message && <p className="mt-1 break-words text-sm text-muted-token">{message}</p>}
       {onRetry && (
         <button type="button" onClick={onRetry} className="btn btn-outline mt-4">
           {retryLabel}
@@ -135,12 +135,12 @@ export function EmptyState({ icon = '○', title, body, action, className = '' }
   return (
     <div role="status" data-state="empty" className={`card card-pad text-center ${className}`}>
       {icon && (
-        <div aria-hidden="true" className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-navy-800 text-lg text-slate-400">
+        <div aria-hidden="true" className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-subtle text-lg text-muted-token">
           {icon}
         </div>
       )}
-      {title && <h2 className="mt-3 font-semibold text-slate-200">{title}</h2>}
-      {body && <p className="mx-auto mt-1 max-w-md text-sm text-slate-400">{body}</p>}
+      {title && <h2 className="mt-3 font-semibold text-token">{title}</h2>}
+      {body && <p className="mx-auto mt-1 max-w-md text-sm text-muted-token">{body}</p>}
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
@@ -163,9 +163,9 @@ export function UnauthorizedState({
 
   return (
     <div role="alert" data-state="unauthorized" className={`card card-pad text-center ${className}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-300">401 · Unauthorized</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-warning">401 · Unauthorized</p>
       <h2 className="mt-2 text-lg font-bold">{title}</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm text-slate-400">{message}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted-token">{message}</p>
       <button type="button" onClick={loginAgain} className="btn btn-accent mt-4">
         Log in again
       </button>
@@ -181,9 +181,9 @@ export function ForbiddenState({
 }) {
   return (
     <div role="alert" data-state="forbidden" className={`card card-pad text-center ${className}`}>
-      <p className="text-5xl font-black tracking-tight text-wicket/80 tabular-nums">403</p>
+      <p className="text-5xl font-black tracking-tight text-danger tabular-nums">403</p>
       <h2 className="mt-2 text-lg font-bold">{title}</h2>
-      <p className="mx-auto mt-1 max-w-md text-sm text-slate-400">{message}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-muted-token">{message}</p>
       {action && <div className="mt-4 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );

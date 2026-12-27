@@ -165,7 +165,7 @@ export default function PredictionsPage() {
         {!loadingTarget && !targetError && target && (
           <form onSubmit={submit} aria-busy={mutation.isPending}>
             {paused && (
-              <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <p role="status" className="mb-3 rounded-lg border border-warning bg-warning-soft p-3 text-sm text-amber-200">
                 Predictions are paused while the match status is <strong>{target.status}</strong>. They reopen when the match is live again.
               </p>
             )}
@@ -177,8 +177,8 @@ export default function PredictionsPage() {
                   key={option.value}
                   className={`cursor-pointer rounded-lg border p-3 transition-colors focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-navy-900 ${
                     bucket === option.value
-                      ? 'border-indicator bg-indicator/10'
-                      : 'border-navy-600 bg-navy-800/60 hover:border-navy-500'
+                      ? 'border-indicator bg-accent-soft'
+                      : 'border-token-strong bg-subtle hover:border-token-strong'
                   } ${!canSubmit ? 'cursor-not-allowed opacity-60' : ''}`}
                 >
                   <input
@@ -190,8 +190,8 @@ export default function PredictionsPage() {
                     className="sr-only"
                   />
                   <span className="block font-semibold">{option.label}</span>
-                  <span className="mt-1 block text-xs text-slate-500">{option.hint}</span>
-                  <span className="mt-2 block text-xs text-indicator">exact = {option.exact} pts</span>
+                  <span className="mt-1 block text-xs text-faint-token">{option.hint}</span>
+                  <span className="mt-2 block text-xs text-accent">exact = {option.exact} pts</span>
                 </label>
               ))}
             </fieldset>
@@ -201,8 +201,8 @@ export default function PredictionsPage() {
                 role={feedback.ok ? 'status' : 'alert'}
                 className={`mt-3 rounded-lg border p-3 text-sm ${
                   feedback.ok
-                    ? 'border-indicator/40 bg-indicator/10 text-indicator'
-                    : 'border-wicket/50 bg-red-950/30 text-red-300'
+                    ? 'border-accent-soft-border bg-accent-soft text-accent'
+                    : 'border-danger bg-danger-soft text-danger'
                 }`}
               >
                 {feedback.text}
@@ -216,10 +216,10 @@ export default function PredictionsPage() {
         )}
       </div>
 
-      <div className="card card-pad text-xs text-slate-400">
-        <p className="mb-2 font-semibold text-slate-300">Scoring</p>
+      <div className="card card-pad text-xs text-muted-token">
+        <p className="mb-2 font-semibold text-token">Scoring</p>
         <ul className="space-y-1">
-          <li>Exact bucket → <strong className="text-indicator">10 points</strong></li>
+          <li>Exact bucket → <strong className="text-accent">10 points</strong></li>
           <li>Adjacent bucket (0-5 ↔ 6-10 or 6-10 ↔ 11+) → <strong>3 points</strong></li>
           <li>Two buckets apart (0-5 ↔ 11+) → <strong>0 points</strong></li>
           <li>Incomplete / voided over → <strong>0 points</strong>, never ranked</li>
@@ -262,18 +262,18 @@ export default function PredictionsPage() {
             {history.slice(0, 12).map((prediction) => (
               <li
                 key={prediction._id || `${prediction.cycle}-${prediction.innings}-${prediction.over}`}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-navy-800 pb-2 last:border-0"
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-token pb-2 last:border-0"
               >
-                <span className="tabular-nums text-slate-400">
+                <span className="tabular-nums text-muted-token">
                   C{prediction.cycle} · {prediction.innings}.{prediction.over}
                 </span>
                 <span className="font-medium">{prediction.bucket}</span>
-                <span className="ml-auto capitalize text-slate-400">{prediction.status}</span>
+                <span className="ml-auto capitalize text-muted-token">{prediction.status}</span>
                 {prediction.status === 'scored' && (
-                  <span className="font-bold tabular-nums text-indicator">
+                  <span className="font-bold tabular-nums text-accent">
                     +{prediction.points}
                     {prediction.actualRuns !== undefined && (
-                      <span className="ml-1 text-[10px] font-normal text-slate-500">({prediction.actualRuns} runs)</span>
+                      <span className="ml-1 text-xs font-normal text-faint-token">({prediction.actualRuns} runs)</span>
                     )}
                   </span>
                 )}

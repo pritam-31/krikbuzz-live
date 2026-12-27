@@ -241,15 +241,15 @@ export default function AdminPage() {
         )}
       />
 
-      {updatedLabel && <p className="-mt-2 text-xs text-slate-500">Last fetched {updatedLabel}</p>}
+      {updatedLabel && <p className="-mt-2 text-xs text-faint-token">Last fetched {updatedLabel}</p>}
 
       {notice && (
         <p
           role="status"
           className={`rounded-lg border p-3 text-sm ${
             notice.ok
-              ? 'border-indicator/40 bg-indicator/10 text-indicator'
-              : 'border-wicket/50 bg-red-950/30 text-red-300'
+              ? 'border-accent-soft-border bg-accent-soft text-accent'
+              : 'border-danger bg-danger-soft text-danger'
           }`}
         >
           {notice.text}
@@ -260,18 +260,18 @@ export default function AdminPage() {
       <div className="card-strong card-pad">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-slate-400">
+            <p className="text-xs uppercase tracking-widest text-muted-token">
               {match.team1Name || 'India'} vs {match.team2Name || 'Australia'}
             </p>
             <p className="mt-1 text-3xl font-bold tabular-nums sm:text-4xl">
               {match.runs ?? 0}/{match.wickets ?? 0}
             </p>
-            <p className="mt-1 text-sm text-slate-400">
-              Overs <strong className="tabular-nums text-slate-200">{match.overs ?? '0.0'}</strong>
+            <p className="mt-1 text-sm text-muted-token">
+              Overs <strong className="tabular-nums text-token">{match.overs ?? '0.0'}</strong>
               {' · '}Innings {match.innings ?? 1}
               {' · '}
               {match.target ? `Target ${match.target}` : 'Batting first'}
-              {' · '}RR <strong className="tabular-nums text-slate-200">{match.runRate ?? '0.00'}</strong>
+              {' · '}RR <strong className="tabular-nums text-token">{match.runRate ?? '0.00'}</strong>
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
@@ -281,7 +281,7 @@ export default function AdminPage() {
               <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${match.status === 'live' ? 'animate-pulse bg-indicator' : 'bg-slate-400'}`} />
               {(match.status || 'live').toUpperCase()}
             </Badge>
-            <span className="text-xs text-slate-500">matchId: {match.matchId || MATCH_ID}</span>
+            <span className="text-xs text-faint-token">matchId: {match.matchId || MATCH_ID}</span>
           </div>
         </div>
 
@@ -327,18 +327,18 @@ export default function AdminPage() {
                   onClick={() => run(action)}
                   disabled={disabled}
                   aria-busy={busyAction === action || undefined}
-                  className="rounded-lg border border-navy-600 bg-navy-800/60 p-3 text-left transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  className="rounded-lg border border-token-strong bg-subtle p-3 text-left transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <span className="block text-sm font-semibold">
                     {busyAction === action ? 'Working…' : label}
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">{description}</span>
+                  <span className="mt-0.5 block text-xs text-faint-token">{description}</span>
                 </button>
               );
             })}
           </div>
 
-          <p className="mt-3 text-[11px] text-slate-500">
+          <p className="mt-3 text-xs text-faint-token">
             Controls call <code>POST /api/matches/{MATCH_ID}/simulate</code> and are admin-only on the server.
           </p>
         </div>
@@ -348,7 +348,7 @@ export default function AdminPage() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-semibold">AI commentary queue</h2>
-              <p className="mt-0.5 text-[11px] text-slate-500">In-memory counters since process start.</p>
+              <p className="mt-0.5 text-xs text-faint-token">In-memory counters since process start.</p>
             </div>
             <Badge tone={queue.queued > 0 || queue.active > 0 ? 'amber' : 'slate'}>
               {queue.queued > 0 || queue.active > 0 ? 'Working' : 'Idle'}
@@ -376,14 +376,14 @@ export default function AdminPage() {
               ['Failed', queue.failed],
               ['Duplicates', queue.duplicates],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-2 border-b border-navy-800/70 pb-1">
-                <dt className="text-slate-500">{label}</dt>
-                <dd className="font-semibold tabular-nums text-slate-300">{value ?? 0}</dd>
+              <div key={label} className="flex items-center justify-between gap-2 border-b border-token pb-1">
+                <dt className="text-faint-token">{label}</dt>
+                <dd className="font-semibold tabular-nums text-token">{value ?? 0}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-[11px] text-slate-500">
-            Queue max <span className="tabular-nums text-slate-400">{queue.maxQueue ?? '—'}</span>
+          <p className="mt-3 text-xs text-faint-token">
+            Queue max <span className="tabular-nums text-muted-token">{queue.maxQueue ?? '—'}</span>
             {' · '}overflow drops the oldest low-priority job to a template line.
           </p>
         </div>
@@ -392,7 +392,7 @@ export default function AdminPage() {
       {/* Last errors */}
       <div className="card card-pad">
         <h2 className="font-semibold">Last errors</h2>
-        <p className="mt-0.5 text-[11px] text-slate-500">Last 20 runtime errors (newest first) since process start.</p>
+        <p className="mt-0.5 text-xs text-faint-token">Last 20 runtime errors (newest first) since process start.</p>
 
         {errors.length === 0 ? (
           <EmptyState
@@ -406,20 +406,20 @@ export default function AdminPage() {
             {errors.map((entry, index) => (
               <li
                 key={`${entry.at}-${index}`}
-                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-lg border border-navy-700/80 bg-navy-950/50 px-3 py-2 text-xs"
+                className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-lg border border-token bg-subtle px-3 py-2 text-xs"
               >
-                <time dateTime={entry.at} className="shrink-0 tabular-nums text-slate-500">
+                <time dateTime={entry.at} className="shrink-0 tabular-nums text-faint-token">
                   {new Date(entry.at).toLocaleTimeString([], { hour12: false })}
                 </time>
                 <Badge tone={entry.scope === 'commentary' ? 'amber' : 'red'}>{entry.scope}</Badge>
-                <span className="min-w-0 flex-1 break-words text-slate-300">{entry.message}</span>
+                <span className="min-w-0 flex-1 break-words text-token">{entry.message}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-faint-token">
         Ticks are self-scheduled with setTimeout and protected by a MongoDB lease, so only one
         backend instance can own the simulator. Secrets are never sent to the browser.
       </p>

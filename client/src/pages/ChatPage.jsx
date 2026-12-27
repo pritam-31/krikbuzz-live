@@ -237,8 +237,8 @@ export default function ChatPage() {
           role="alert"
           className={`flex items-start justify-between gap-3 rounded-lg border p-3 text-sm ${
             toast.kind === 'warn'
-              ? 'border-amber-500/60 bg-amber-950/30 text-amber-200'
-              : 'border-wicket/60 bg-red-950/30 text-red-200'
+              ? 'border-warning bg-warning-soft text-warning'
+              : 'border-danger bg-danger-soft text-danger'
           }`}
         >
           <span><strong>{toast.title}:</strong> {toast.text}</span>
@@ -251,7 +251,7 @@ export default function ChatPage() {
       {connection === 'reconnecting' && (
         <p
           role="status"
-          className="rounded-lg border border-wicket/50 bg-red-950/30 px-3 py-2 text-xs text-red-200"
+          className="rounded-lg border border-danger bg-danger-soft px-3 py-2 text-xs text-danger"
         >
           Reconnecting to live chat… New messages will sync when the connection returns.
         </p>
@@ -281,7 +281,7 @@ export default function ChatPage() {
             <div aria-hidden="true" className="space-y-4 pt-2">
               {[0, 1, 2].map((index) => (
                 <div key={index} className={`flex ${index % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
-                  <div className="w-2/3 space-y-2 rounded-lg border border-navy-700 bg-navy-800/50 p-3">
+                  <div className="w-2/3 space-y-2 rounded-lg border border-token bg-subtle/50 p-3">
                     <Skeleton className="h-2.5 w-16" />
                     <Skeleton className="h-3.5 w-full" />
                   </div>
@@ -315,10 +315,10 @@ export default function ChatPage() {
             <article key={message.id} className={`flex ${own ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] break-words rounded-lg border px-3 py-2 text-sm ${
                 own
-                  ? 'border-indicator/30 bg-indicator/15 text-indicator'
-                  : 'border-navy-700 bg-navy-800 text-slate-200'
+                  ? 'border-indicator/30 bg-indicator/15 text-accent'
+                  : 'border-token bg-subtle text-token'
               }`}>
-                <div className={`mb-1 flex items-center gap-2 text-[11px] ${own ? 'text-indicator/80' : 'text-slate-400'}`}>
+                <div className={`mb-1 flex items-center gap-2 text-xs ${own ? 'text-accent/80' : 'text-muted-token'}`}>
                   <span className="font-semibold">{own ? 'You' : (message.username || 'Fan')}</span>
                   <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
                 </div>
@@ -346,7 +346,7 @@ export default function ChatPage() {
             {sending ? '…' : 'Send'}
           </button>
         </div>
-        <div className="flex items-center justify-between text-xs text-slate-500">
+        <div className="flex items-center justify-between text-xs text-faint-token">
           <span>5 messages / 10s · links &amp; abuse rejected</span>
           <span className="tabular-nums">{text.trim().length}/280</span>
         </div>

@@ -40,10 +40,10 @@ function ballLabel(ball) {
 }
 
 function ballClass(ball) {
-  if (ball.wicket) return 'bg-red-500/20 text-red-300 border-red-500/50';
-  if (ball.ballType === 'FOUR' || ball.ballType === 'SIX') return 'bg-orange-500/20 text-orange-300 border-orange-500/50';
-  if (ball.ballType === 'WIDE' || ball.ballType === 'NO_BALL') return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
-  return 'bg-navy-700 text-slate-300 border-navy-600';
+  if (ball.wicket) return 'bg-red-500/20 text-danger border-red-500/50';
+  if (ball.ballType === 'FOUR' || ball.ballType === 'SIX') return 'bg-warning-soft text-warning border-warning';
+  if (ball.ballType === 'WIDE' || ball.ballType === 'NO_BALL') return 'bg-amber-500/15 text-warning border-amber-500/40';
+  return 'bg-subtle text-token border-token-strong';
 }
 
 /** Deduplicate by ballSeq and keep chronological order (oldest -> newest). */
@@ -293,7 +293,7 @@ export default function LiveMatchCentrePage() {
       {connection === 'reconnecting' && scoreData && (
         <p
           role="status"
-          className="rounded-lg border border-wicket/50 bg-red-950/30 px-3 py-2 text-sm text-red-200"
+          className="rounded-lg border border-danger bg-danger-soft px-3 py-2 text-sm text-danger"
         >
           Connection lost — reconnecting to the live feed… Showing the last known score.
         </p>
@@ -304,13 +304,13 @@ export default function LiveMatchCentrePage() {
           <div className="card-strong card-pad">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-widest text-slate-400">{score.team1Name}</p>
+                <p className="text-xs uppercase tracking-widest text-muted-token">{score.team1Name}</p>
                 <p className="text-4xl font-bold tabular-nums">{score.runs}/{score.wickets}</p>
               </div>
-              <div className="space-y-1 text-right text-sm text-slate-300">
+              <div className="space-y-1 text-right text-sm text-token">
                 <p>{score.team2Name} · {score.target ? `target ${score.target}` : 'batting first'}</p>
                 <p>Overs <strong className="tabular-nums">{overs}</strong> · RR <strong>{runRate}</strong></p>
-                <p className="text-slate-500">Innings {score.innings} · cycle {score.cycle ?? 0} · seq #{score.latestSeq ?? 0}</p>
+                <p className="text-faint-token">Innings {score.innings} · cycle {score.cycle ?? 0} · seq #{score.latestSeq ?? 0}</p>
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
@@ -319,16 +319,16 @@ export default function LiveMatchCentrePage() {
                 ['Non-striker', score.nonStrikerId],
                 ['Bowler', score.bowlerId],
               ].map(([label, value]) => (
-                <div key={label} className="rounded bg-navy-950/60 p-2">
-                  <p className="text-slate-500">{label}</p>
-                  <p className="truncate font-medium text-slate-200" title={value}>{value || '—'}</p>
+                <div key={label} className="rounded bg-subtle p-2">
+                  <p className="text-faint-token">{label}</p>
+                  <p className="truncate font-medium text-token" title={value}>{value || '—'}</p>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="card card-pad">
-            <h2 className="mb-2 text-sm font-semibold text-slate-300">Last 6 balls</h2>
+            <h2 className="mb-2 text-sm font-semibold text-token">Last 6 balls</h2>
             <div className="flex flex-wrap gap-2" aria-label="Last six deliveries">
               {balls.slice(-6).map((ball) => (
                 <span
@@ -340,7 +340,7 @@ export default function LiveMatchCentrePage() {
                 </span>
               ))}
               {balls.length === 0 && (
-                <span data-panel-state="empty" className="text-sm text-slate-500">Waiting for first delivery…</span>
+                <span data-panel-state="empty" className="text-sm text-faint-token">Waiting for first delivery…</span>
               )}
             </div>
           </div>
@@ -348,8 +348,8 @@ export default function LiveMatchCentrePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="card card-pad" data-panel="commentary">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-300">AI Commentary</h2>
-                <span className="text-[10px] text-slate-500">Gemini → backup → template</span>
+                <h2 className="text-sm font-semibold text-token">AI Commentary</h2>
+                <span className="text-xs text-faint-token">Gemini → backup → template</span>
               </div>
 
               {commentaryLoading && commentary.length === 0 && (
@@ -361,7 +361,7 @@ export default function LiveMatchCentrePage() {
               )}
 
               {commentaryError && (
-                <div role="alert" data-panel-state="error" className="flex items-center justify-between gap-2 rounded border border-wicket/40 bg-red-950/20 px-2 py-1.5 text-xs text-red-300">
+                <div role="alert" data-panel-state="error" className="flex items-center justify-between gap-2 rounded border border-danger bg-danger-soft px-2 py-1.5 text-xs text-danger">
                   <span>Commentary unavailable.</span>
                   <button type="button" onClick={() => refetchCommentary()} className="underline">Retry</button>
                 </div>
@@ -370,18 +370,18 @@ export default function LiveMatchCentrePage() {
               {!commentaryError && (
                 <ul className="max-h-64 space-y-2 overflow-y-auto pr-1 text-sm" aria-label="AI ball-by-ball commentary">
                   {commentary.length === 0 && !commentaryLoading && (
-                    <li data-panel-state="empty" className="italic text-slate-500">Commentary appears after each delivery…</li>
+                    <li data-panel-state="empty" className="italic text-faint-token">Commentary appears after each delivery…</li>
                   )}
                   {[...commentary].reverse().map((item) => (
-                    <li key={item.ballSeq} className="flex gap-2 border-b border-navy-800/70 pb-2 last:border-0">
-                      <span className="w-8 shrink-0 pt-0.5 text-[10px] tabular-nums text-slate-500">
+                    <li key={item.ballSeq} className="flex gap-2 border-b border-token pb-2 last:border-0">
+                      <span className="w-8 shrink-0 pt-0.5 text-xs tabular-nums text-faint-token">
                         #{item.ballSeq}
                       </span>
                       <span
-                        className={`h-fit shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                        className={`h-fit shrink-0 rounded border px-1.5 py-0.5 text-xs font-semibold ${
                           item.source === 'ai'
-                            ? 'border-indicator/40 bg-indicator/10 text-indicator'
-                            : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                            ? 'border-accent-soft-border bg-accent-soft text-accent'
+                            : 'border-warning bg-warning-soft text-warning'
                         }`}
                         title={item.source === 'ai'
                           ? `AI-generated${item.provider ? ` (${item.provider})` : ''}`
@@ -389,7 +389,7 @@ export default function LiveMatchCentrePage() {
                       >
                         {item.source === 'ai' ? 'AI' : 'Template'}
                       </span>
-                      <span className="text-slate-200">{item.text}</span>
+                      <span className="text-token">{item.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -398,7 +398,7 @@ export default function LiveMatchCentrePage() {
 
             <div className="card card-pad" data-panel="leaderboard">
               <div className="mb-3 flex items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-slate-300">Top predictors</h2>
+                <h2 className="text-sm font-semibold text-token">Top predictors</h2>
                 <Link to="/leaderboard" className="text-xs text-accent hover:underline">Full table →</Link>
               </div>
 
@@ -411,14 +411,14 @@ export default function LiveMatchCentrePage() {
               )}
 
               {leaderboardError && (
-                <div role="alert" data-panel-state="error" className="flex items-center justify-between gap-2 rounded border border-wicket/40 bg-red-950/20 px-2 py-1.5 text-xs text-red-300">
+                <div role="alert" data-panel-state="error" className="flex items-center justify-between gap-2 rounded border border-danger bg-danger-soft px-2 py-1.5 text-xs text-danger">
                   <span>Leaderboard unavailable.</span>
                   <button type="button" onClick={() => refetchLeaderboard()} className="underline">Retry</button>
                 </div>
               )}
 
               {!leaderboardError && rows.length === 0 && !leaderboardLoading && (
-                <p data-panel-state="empty" className="text-sm text-slate-500">
+                <p data-panel-state="empty" className="text-sm text-faint-token">
                   No scored predictions yet. Scores appear when an over completes.
                 </p>
               )}
@@ -427,9 +427,9 @@ export default function LiveMatchCentrePage() {
                 <ol className="space-y-2 text-sm">
                   {rows.slice(0, 5).map((row) => (
                     <li key={row.userId} className="flex items-center gap-2">
-                      <span className="w-6 tabular-nums text-slate-500">{row.rank}</span>
+                      <span className="w-6 tabular-nums text-faint-token">{row.rank}</span>
                       <span className="flex-1 truncate">{row.name}</span>
-                      <span className="font-bold tabular-nums text-indicator">{row.points} pts</span>
+                      <span className="font-bold tabular-nums text-accent">{row.points} pts</span>
                     </li>
                   ))}
                 </ol>
