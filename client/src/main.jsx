@@ -67,6 +67,25 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 // Prompt 16 PWA bonus: installable shell + last-known-score offline support.
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'activated' && hadController) {
+              // Reload once when a newer service worker takes over so stale
+              // cached HTML/assets (and old inline scripts) are replaced.
+              if (!sessionStorage.getItem('krikbuzz-sw-reloaded')) {
+                sessionStorage.setItem('krikbuzz-sw-reloaded', '1');
+                window.location.reload();
+              }
+            }
+          });
+        });
+        registration.update().catch(() => undefined);
+      })
+      .catch(() => undefined);
   });
 }

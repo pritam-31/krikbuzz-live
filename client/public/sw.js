@@ -6,9 +6,9 @@
  * cached, so offline use is read-only and cannot desync authoritative state.
  * On reconnect the page invalidates queries and the WS hook replays via ?since=.
  */
-const SHELL_CACHE = 'krikbuzz-shell-v3';
-const ASSET_CACHE = 'krikbuzz-assets-v3';
-const SCORE_CACHE = 'krikbuzz-score-v3';
+const SHELL_CACHE = 'krikbuzz-shell-v4';
+const ASSET_CACHE = 'krikbuzz-assets-v4';
+const SCORE_CACHE = 'krikbuzz-score-v4';
 const SHELL_URLS = [
   '/',
   '/index.html',
@@ -43,18 +43,40 @@ self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
+/**
+ * Clone the response BEFORE its body is consumed/returned to the page, then
+ * persist the clone in waitUntil so a slow cache write never blocks navigation.
+ */
+function cacheResponseClone(event, cacheName, request, response) {
+  if (!response.ok) return;
+  let clone;
+  try {
+    clone = response.clone();
+  } catch (_) {
+    return;
+  }
+  event.waitUntil((async () => {
+    try {
+      const body = await clone.arrayBuffer();
+      const cache = await caches.open(cacheName);
+      await cache.put(request, new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      }));
+    } catch (_) {
+      // Cache quota / opaque response — never break the live response.
+    }
+  })());
+}
+
 /** Network-first wrapper that stores a JSON snapshot and serves it offline. */
-async function networkFirstWithCache(request, cacheName, cacheKey) {
+async function networkFirstWithCache(request, event, cacheName, cacheKey) {
   const cache = await caches.open(cacheName);
   try {
     const fresh = await fetch(request);
     if (fresh.ok) {
-      const body = await fresh.clone().arrayBuffer();
-      await cache.put(cacheKey, new Response(body, {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '0' },
-      }));
-      return fresh;
+      cacheResponseClone(event, cacheName, cacheKey, fresh);
     }
     return fresh;
   } catch (_) {
@@ -78,8 +100,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Never intercept the service worker script itself — it must always be fresh.
+  if (url.pathname === '/sw.js') return;
 
-  // SPA navigations: network first, cached shell when offline.
+  // SPA navigations: always network first; cached shell only when offline.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () =>
@@ -89,22 +113,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Immutable built assets: cache first.
+  // Immutable built assets: cache first, clone before returning the response.
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then(async (hit) => {
+      caches.match(request).then((hit) => {
         if (hit) return hit;
-        const response = await fetch(request);
-        if (response.ok) {
-          const cache = await caches.open(ASSET_CACHE);
-          const body = await response.clone().arrayBuffer();
-          await cache.put(request, new Response(body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: response.headers,
-          }));
-        }
-        return response;
+        return fetch(request).then((response) => {
+          cacheResponseClone(event, ASSET_CACHE, request, response);
+          return response;
+        });
       }).catch(() => fetch(request))
     );
     return;
@@ -112,6 +129,6 @@ self.addEventListener('fetch', (event) => {
 
   // Last known score only — never cache auth/mutations/admin/chat/ask.
   if (url.pathname === '/api/matches/demo/score') {
-    event.respondWith(networkFirstWithCache(request, SCORE_CACHE, LAST_SCORE_KEY));
+    event.respondWith(networkFirstWithCache(request, event, SCORE_CACHE, LAST_SCORE_KEY));
   }
 });

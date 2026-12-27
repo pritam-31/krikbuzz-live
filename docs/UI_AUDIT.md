@@ -26,6 +26,8 @@ Shared polish: 150–200ms hover/focus-visible/active/disabled transitions, visi
 safe-area insets so the bottom bar never covers content, skeleton/empty/error+retry states
 on data views via `client/src/components/ui.jsx`.
 
+| 13 | `sw.js` "Response body is already used" clone error and CSP inline-script error on `/live` | `client/public/sw.js`, `client/src/main.jsx`, `server/src/config/app.js` | Stale v2 service worker called `res.clone()` asynchronously after `return res` (body already consumed); cached v1 HTML still contained the old inline theme script blocked by `script-src 'self'` | Bumped SW caches to `v4`, clone responses synchronously before returning and store via `event.waitUntil`, serve `/sw.js`, `index.html` and `/theme-init.js` with `no-cache, no-store, must-revalidate`, register SW with `updateViaCache: 'none'`, force `registration.update()`, and reload once when a new SW activates |
+
 ## Verification
 
 - `npm test`: **17 suites / 177 tests PASS**.
@@ -45,6 +47,7 @@ on data views via `client/src/components/ui.jsx`.
   - "More" bottom-sheet exposes all remaining destinations (Fan chat, Ask Match, Profile, Admin)
   - Connecting / Live status badge visible in header
   - 0 interactive targets below 44×44px @360px
+- Service-worker check (CDP, after activating v4 SW and navigating `/live`, `/profile`, `/`, `/live/demo`, `/ask` + reloads): 0 `clone` errors, 0 CSP errors, `/sw.js` served with `Cache-Control: no-cache, no-store, must-revalidate`, built assets cached successfully
 
 ## What could not be verified here
 

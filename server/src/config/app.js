@@ -60,9 +60,21 @@ function createApp() {
   // the SPA from the same backend URL so REST + `wss://` share one origin.
   const clientDist = path.resolve(__dirname, '../../../client/dist');
   if (process.env.NODE_ENV !== 'test' && fs.existsSync(clientDist)) {
-    app.use(express.static(clientDist, { index: false }));
+    app.use(express.static(clientDist, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        // Service worker, HTML shell and pre-paint theme script must never be
+        // served from a stale HTTP cache after a deploy.
+        if (/(?:^|\/)(?:sw\.js|index\.html|theme-init\.js)$/.test(filePath)) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/ws/')) return next();
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       return res.sendFile(path.join(clientDist, 'index.html'));
     });
   }
