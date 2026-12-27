@@ -1,5 +1,4 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
 import api from '../api.js';
 
 const TOKEN_KEY = 'krikbuzz-token';
@@ -97,23 +96,6 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
-}
-
-/** Protect a page. Unauthenticated users go to /auth with a return path. */
-export function withAuth(Component) {
-  return function Protected(props) {
-    const { isAuthenticated } = useAuth();
-    const location = useLocation();
-    if (!isAuthenticated) {
-      return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
-    }
-    return <Component {...props} />;
-  };
-}
-
-/** Auth page route: keep it accessible so users can view/switch login & signup. */
-export function PublicRoute({ children }) {
-  return children;
 }
 
 export default AuthContext;

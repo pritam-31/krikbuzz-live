@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
 
 import RootLayout from './layouts/RootLayout.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -13,17 +13,23 @@ import ChatPage from './pages/ChatPage.jsx';
 import AIPage from './pages/AIPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
-import { AuthProvider, withAuth, PublicRoute } from './context/AuthContext.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { MatchSocketProvider } from './context/MatchSocketContext.jsx';
 import './index.css';
 
-const ProtectedLive = withAuth(LiveMatchCentrePage);
-const ProtectedPredictions = withAuth(PredictionsPage);
-const ProtectedChat = withAuth(ChatPage);
-const ProtectedAsk = withAuth(AIPage);
-const ProtectedAdmin = withAuth(AdminPage);
-const ProtectedProfile = withAuth(ProfilePage);
+/** Every route except /auth requires sign-in/sign-up first. */
+function AuthGate() {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  if (location.pathname !== '/auth' && !isAuthenticated) {
+    return <Navigate to="/auth" replace state={{ from: location.pathname + location.search }} />;
+  }
+  if (location.pathname === '/auth' && isAuthenticated) {
+    return <Navigate to={location.state?.from || '/'} replace />;
+  }
+  return <RootLayout />;
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,18 +40,18 @@ const queryClient = new QueryClient({
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <RootLayout />,
+    element: <AuthGate />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'auth', element: <PublicRoute><AuthPage /></PublicRoute> },
-      { path: 'live', element: <ProtectedLive /> },
-      { path: 'live/:matchId', element: <ProtectedLive /> },
-      { path: 'predictions', element: <ProtectedPredictions /> },
+      { path: 'auth', element: <AuthPage /> },
+      { path: 'live', element: <LiveMatchCentrePage /> },
+      { path: 'live/:matchId', element: <LiveMatchCentrePage /> },
+      { path: 'predictions', element: <PredictionsPage /> },
       { path: 'leaderboard', element: <LeaderboardPage /> },
-      { path: 'chat', element: <ProtectedChat /> },
-      { path: 'ask', element: <ProtectedAsk /> },
-      { path: 'admin', element: <ProtectedAdmin /> },
-      { path: 'profile', element: <ProtectedProfile /> },
+      { path: 'chat', element: <ChatPage /> },
+      { path: 'ask', element: <AIPage /> },
+      { path: 'admin', element: <AdminPage /> },
+      { path: 'profile', element: <ProfilePage /> },
     ],
   },
 ]);

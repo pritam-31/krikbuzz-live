@@ -267,14 +267,6 @@ html[data-theme="light"] .app-shell { background: linear-gradient(180deg, #eef4e
 .auth-terms{margin:16px 0 0;color:var(--text-muted);font-size:12px;line-height:1.65}
 .auth-switch{margin:18px 0 0;text-align:center;color:var(--text-muted);font-size:13px}
 .auth-switch button{padding:4px;border:0;background:none;color:var(--accent);font:700 13px 'DM Sans',sans-serif;cursor:pointer;min-height:44px}
-.auth-signed-in {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--accent-soft);flex-wrap:wrap}
-.auth-signed-in-copy {display:flex;align-items:center;gap:10px;min-width:0}
-.auth-signed-in-copy b {display:block;font-size:13px;color:var(--text)}
-.auth-signed-in-copy small {display:block;margin-top:3px;font-size:12px;color:var(--text-muted)}
-.auth-signed-in-actions {display:flex;gap:8px;flex-wrap:wrap}
-.auth-back-home {margin:14px 0 0;text-align:center}
-.auth-back-home button {padding:8px;border:0;background:none;color:var(--text-muted);font:600 13px 'DM Sans',sans-serif;cursor:pointer;min-height:44px}
-.auth-back-home button:hover {color:var(--accent)}
 
 /* ===== Profile (was unstyled: base classes missing) ===== */
 .profile-page { max-width: 1080px; margin: 0 auto; }

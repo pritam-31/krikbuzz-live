@@ -86,7 +86,7 @@ flowchart LR
 ### Client (`client/src/`)
 - `pages/` - LiveMatchCentre, Predictions, Leaderboard, Chat, Ask AI, Admin, Auth, Home
 - `layouts/` - RootLayout
-- `context/` - AuthProvider + `withAuth` / `PublicRoute`
+- `context/` - AuthProvider, ThemeProvider, MatchSocketProvider; app-wide `AuthGate` in `main.jsx`
 - `api.js` - Axios instance with the base URL from `VITE_API_URL`
 
 ### Root Directories

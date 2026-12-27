@@ -27,6 +27,7 @@ safe-area insets so the bottom bar never covers content, skeleton/empty/error+re
 on data views via `client/src/components/ui.jsx`.
 
 | 13 | `sw.js` "Response body is already used" clone error and CSP inline-script error on `/live` | `client/public/sw.js`, `client/src/main.jsx`, `server/src/config/app.js` | Stale v2 service worker called `res.clone()` asynchronously after `return res` (body already consumed); cached v1 HTML still contained the old inline theme script blocked by `script-src 'self'` | Bumped SW caches to `v4`, clone responses synchronously before returning and store via `event.waitUntil`, serve `/sw.js`, `index.html` and `/theme-init.js` with `no-cache, no-store, must-revalidate`, register SW with `updateViaCache: 'none'`, force `registration.update()`, and reload once when a new SW activates |
+| 14 | App opened directly into match content without login/signup | `client/src/main.jsx`, `client/src/layouts/RootLayout.jsx`, `client/src/pages/AuthPage.jsx`, `client/src/context/AuthContext.jsx` | `withAuth` only wrapped some pages; `/`, `/leaderboard` and `/auth` were public and the nav/bottom bar showed before sign-in | Added app-wide `AuthGate` around the root route: every route except `/auth` redirects to `/auth` (preserving the intended return path) until a valid token exists; signed-in users visiting `/auth` go to `/`; hid nav/status/health polling when unauthenticated; removed the "Back to home" / "signed in as" auth-page escapes and unused `withAuth`/`PublicRoute` wrappers |
 
 ## Verification
 
@@ -47,6 +48,7 @@ on data views via `client/src/components/ui.jsx`.
   - "More" bottom-sheet exposes all remaining destinations (Fan chat, Ask Match, Profile, Admin)
   - Connecting / Live status badge visible in header
   - 0 interactive targets below 44×44px @360px
+- Auth-gate check (CDP, 20/20 PASS): every route (`/`, `/leaderboard`, `/live`, `/predictions`, `/chat`, `/ask`, `/profile`, `/admin`) redirects to `/auth` with the login/signup form and no navigation when signed out; signup form has name/email/password; after sign-in the intended destination loads; `/auth` redirects home; removing the token sends `/` back to `/auth`; auth screen has 0 overflow and 0 text <12px at 320/360/768/1440 in both themes
 - Service-worker check (CDP, after activating v4 SW and navigating `/live`, `/profile`, `/`, `/live/demo`, `/ask` + reloads): 0 `clone` errors, 0 CSP errors, `/sw.js` served with `Cache-Control: no-cache, no-store, must-revalidate`, built assets cached successfully
 
 ## What could not be verified here

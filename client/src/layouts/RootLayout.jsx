@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../api.js';
@@ -26,14 +26,13 @@ const bottomLinks = [
 ];
 
 export default function RootLayout() {
-  const navigate = useNavigate();
   const { isAuthenticated, user, profile, role } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [moreOpen, setMoreOpen] = useState(false);
   const socket = useSharedMatchSocket();
   const { data: health, isLoading: healthLoading } = useQuery({
     queryKey: ['health'], queryFn: async () => (await api.get('/api/health')).data,
-    retry: 1, refetchInterval: 30000,
+    enabled: isAuthenticated, retry: 1, refetchInterval: 30000,
   });
   const links = role === 'admin' ? [...baseLinks, { to: '/admin', label: 'Admin' }] : baseLinks;
   const apiOnline = health?.status === 'ok';
@@ -51,14 +50,16 @@ export default function RootLayout() {
             <span className="brand-mark" aria-hidden="true"><span>k</span></span>
             <span className="brand-name">krikbuzz<span>live</span></span>
           </Link>
-          <nav aria-label="Main navigation" className="main-nav desktop-nav">
+          {isAuthenticated && <nav aria-label="Main navigation" className="main-nav desktop-nav">
             {links.map(({ to, label, end }) => <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>{label}</NavLink>)}
-          </nav>
+          </nav>}
           <div className="header-actions">
-            <span role="status" className={`api-status ${apiOnline ? 'online' : ''}`} title={apiOnline ? 'API health check passed' : 'Checking API health'}><i />{apiOnline ? 'API online' : healthLoading ? 'Connecting' : 'Offline'}</span>
-            <span role="status" className={`api-status ${wsTone}`} title="Live feed connection"><i />{wsLabel}</span>
+            {isAuthenticated && <>
+              <span role="status" className={`api-status ${apiOnline ? 'online' : ''}`} title={apiOnline ? 'API health check passed' : 'Checking API health'}><i />{apiOnline ? 'API online' : healthLoading ? 'Connecting' : 'Offline'}</span>
+              <span role="status" className={`api-status ${wsTone}`} title="Live feed connection"><i />{wsLabel}</span>
+            </>}
             <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} aria-pressed={theme === 'dark'} onClick={toggleTheme}><Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} /><span className="theme-toggle-label">{theme === 'dark' ? 'Light' : 'Dark'}</span></button>
-            {isAuthenticated ? <Link to="/profile" className="account-group" aria-label="Open profile"><span className="account-avatar">{(profile?.name || user?.id || 'F').slice(0, 1).toUpperCase()}</span><span className="account-name">{profile?.name || (role === 'admin' ? 'Admin' : 'Fan')}</span></Link> : <button type="button" onClick={() => navigate('/auth')} className="btn btn-accent btn-sm header-cta">Join <span aria-hidden="true">↗</span></button>}
+            {isAuthenticated && <Link to="/profile" className="account-group" aria-label="Open profile"><span className="account-avatar">{(profile?.name || user?.id || 'F').slice(0, 1).toUpperCase()}</span><span className="account-name">{profile?.name || (role === 'admin' ? 'Admin' : 'Fan')}</span></Link>}
           </div>
         </div>
       </header>
