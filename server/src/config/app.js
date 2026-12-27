@@ -22,20 +22,20 @@ function createApp() {
 
   const allowedOrigins = String(process.env.CORS_ORIGIN || 'http://localhost:5173')
     .split(',').map((o) => o.trim()).filter(Boolean);
-  app.use(cors({
-    origin: (origin, cb, request) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-      // Same-origin SPA requests (built assets + API on one deploy) must not be
-      // blocked by the cross-origin allow-list.
-      const host = request?.headers?.host;
-      if (host && (origin === `http://${host}` || origin === `https://${host}`)) return cb(null, true);
-      const err = new Error('Origin not allowed');
-      err.statusCode = 403;
-      return cb(err);
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  }));
+  app.use((req, res, next) => {
+    const host = req.headers.host;
+    const sameOrigin = host ? [`http://${host}`, `https://${host}`] : [];
+    return cors({
+      origin: (origin, cb) => {
+        if (!origin || allowedOrigins.includes(origin) || sameOrigin.includes(origin)) return cb(null, true);
+        const err = new Error('Origin not allowed');
+        err.statusCode = 403;
+        return cb(err);
+      },
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    })(req, res, next);
+  });
 
   app.use(mongoSanitize());
   app.use(express.json({ limit: '10kb' }));
