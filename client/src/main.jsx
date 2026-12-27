@@ -1,0 +1,66 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+
+import RootLayout from './layouts/RootLayout.jsx';
+import HomePage from './pages/HomePage.jsx';
+import AuthPage from './pages/AuthPage.jsx';
+import LiveMatchCentrePage from './pages/LiveMatchCentrePage.jsx';
+import PredictionsPage from './pages/PredictionsPage.jsx';
+import LeaderboardPage from './pages/LeaderboardPage.jsx';
+import ChatPage from './pages/ChatPage.jsx';
+import AIPage from './pages/AIPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
+import { AuthProvider, withAuth, PublicRoute } from './context/AuthContext.jsx';
+import './index.css';
+
+const ProtectedLive = withAuth(LiveMatchCentrePage);
+const ProtectedPredictions = withAuth(PredictionsPage);
+const ProtectedChat = withAuth(ChatPage);
+const ProtectedAsk = withAuth(AIPage);
+const ProtectedAdmin = withAuth(AdminPage);
+const ProtectedProfile = withAuth(ProfilePage);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 1000 },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'auth', element: <PublicRoute><AuthPage /></PublicRoute> },
+      { path: 'live', element: <ProtectedLive /> },
+      { path: 'live/:matchId', element: <ProtectedLive /> },
+      { path: 'predictions', element: <ProtectedPredictions /> },
+      { path: 'leaderboard', element: <LeaderboardPage /> },
+      { path: 'chat', element: <ProtectedChat /> },
+      { path: 'ask', element: <ProtectedAsk /> },
+      { path: 'admin', element: <ProtectedAdmin /> },
+      { path: 'profile', element: <ProtectedProfile /> },
+    ],
+  },
+]);
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
+  </React.StrictMode>
+);
+
+// Prompt 16 PWA bonus: installable shell + last-known-score offline support.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}

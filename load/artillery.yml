@@ -1,0 +1,59 @@
+config:
+  target: "http://localhost:4000"
+  phases:
+    - duration: 30
+      arrivalRate: 5
+      name: "warm-up"
+    - duration: 60
+      arrivalRate: 20
+      name: "sustained load"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+
+scenarios:
+  - name: "Public read paths"
+    weight: 3
+    flow:
+      - get:
+          url: "/api/health"
+          expect:
+            - status: 200
+      - get:
+          url: "/api/matches"
+          expect:
+            - status: 200
+      - get:
+          url: "/api/matches/demo/score"
+          expect:
+            - status: 200
+      - get:
+          url: "/api/matches/demo/balls?since=0&limit=50"
+          expect:
+            - status: 200
+      - get:
+          url: "/api/matches/demo/leaderboard"
+          expect:
+            - status: 200
+
+  - name: "Auth + question"
+    weight: 1
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "admin@krikbuzz.local"
+            password: "AdminPass123"
+          capture:
+            json: "$.token"
+            as: "token"
+          expect:
+            - status: 200
+      - post:
+          url: "/api/matches/demo/ask"
+          headers:
+            Authorization: "Bearer {{ token }}"
+          json:
+            question: "What is the run rate?"
+          expect:
+            - status: 200

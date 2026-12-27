@@ -1,0 +1,110 @@
+/**
+ * Krikbuzz Live service worker (Prompt 16 PWA bonus).
+ *
+ * Caches only the app shell + immutable built assets + the last known demo
+ * score. Auth, predictions, chat, ask, simulate and admin endpoints are NEVER
+ * cached, so offline use is read-only and cannot desync authoritative state.
+ * On reconnect the page invalidates queries and the WS hook replays via ?since=.
+ */
+const SHELL_CACHE = 'krikbuzz-shell-v1';
+const ASSET_CACHE = 'krikbuzz-assets-v1';
+const SCORE_CACHE = 'krikbuzz-score-v1';
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/icon-192.png',
+  '/icon-512.png',
+];
+const LAST_SCORE_KEY = '/__last_score__';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL_URLS).catch(() => undefined))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => ![SHELL_CACHE, ASSET_CACHE, SCORE_CACHE].includes(k))
+          .map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+});
+
+/** Network-first wrapper that stores a JSON snapshot and serves it offline. */
+async function networkFirstWithCache(request, cacheName, cacheKey) {
+  const cache = await caches.open(cacheName);
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) {
+      const body = await fresh.clone().text();
+      await cache.put(cacheKey, new Response(body, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '0' },
+      }));
+      return new Response(body, {
+        status: fresh.status,
+        headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '0' },
+      });
+    }
+    return fresh;
+  } catch (_) {
+    const saved = await cache.match(cacheKey);
+    if (saved) {
+      const body = await saved.text();
+      return new Response(body, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Krikbuzz-Cached': '1' },
+      });
+    }
+    return new Response(
+      JSON.stringify({ success: false, code: 'OFFLINE', error: 'Offline and no cached score yet' }),
+      { status: 503, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // SPA navigations: network first, cached shell when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () =>
+        (await caches.match('/index.html')) || (await caches.match('/'))
+      )
+    );
+    return;
+  }
+
+  // Immutable built assets: cache first.
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(request).then((hit) => hit || fetch(request).then((res) => {
+        if (res.ok) caches.open(ASSET_CACHE).then((c) => c.put(request, res.clone()));
+        return res;
+      }))
+    );
+    return;
+  }
+
+  // Last known score only — never cache auth/mutations/admin/chat/ask.
+  if (url.pathname === '/api/matches/demo/score') {
+    event.respondWith(networkFirstWithCache(request, SCORE_CACHE, LAST_SCORE_KEY));
+  }
+});
