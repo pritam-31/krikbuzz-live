@@ -6,9 +6,9 @@
  * cached, so offline use is read-only and cannot desync authoritative state.
  * On reconnect the page invalidates queries and the WS hook replays via ?since=.
  */
-const SHELL_CACHE = 'krikbuzz-shell-v1';
-const ASSET_CACHE = 'krikbuzz-assets-v1';
-const SCORE_CACHE = 'krikbuzz-score-v1';
+const SHELL_CACHE = 'krikbuzz-shell-v2';
+const ASSET_CACHE = 'krikbuzz-assets-v2';
+const SCORE_CACHE = 'krikbuzz-score-v2';
 const SHELL_URLS = [
   '/',
   '/index.html',
