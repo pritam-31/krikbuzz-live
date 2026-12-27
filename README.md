@@ -271,7 +271,8 @@ interceptor), `client/src/layouts/RootLayout.jsx` (offline banner).
 - **Verification-only rate-limit override**: local CDP/smoke/load runs used
   `RATE_LIMIT_MAX=5000`; production code default remains `100` per 15 min.
 
-Other docs: [`TEST_REPORT.md`](docs/TEST_REPORT.md),
+Other docs: [`UI_AUDIT.md`](docs/UI_AUDIT.md),
+[`TEST_REPORT.md`](docs/TEST_REPORT.md),
 [`ARCHITECTURE.md`](docs/ARCHITECTURE.md),
 [`DATABASE_SCHEMA.md`](docs/DATABASE_SCHEMA.md),
 [`WALKTHROUGH.md`](docs/WALKTHROUGH.md), [`DEPLOY.md`](docs/DEPLOY.md).
