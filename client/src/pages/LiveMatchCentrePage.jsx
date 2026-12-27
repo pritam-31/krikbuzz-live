@@ -1,12 +1,3 @@
-/**
- * Live Match Centre - ball-by-ball feed over native WebSocket.
- *
- * Connect flow:
- *  1. REST GET /score gives the authoritative seq and snapshot.
- *  2. WS connects with ?since=<that seq> so only NEW balls arrive.
- *  3. On reconnect we reuse the latest seq we actually rendered, so replayed
- *     balls are de-duplicated and no delivery is counted twice.
- */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

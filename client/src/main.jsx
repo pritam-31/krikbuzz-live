@@ -14,6 +14,8 @@ import AIPage from './pages/AIPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import { AuthProvider, withAuth, PublicRoute } from './context/AuthContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { MatchSocketProvider } from './context/MatchSocketContext.jsx';
 import './index.css';
 
 const ProtectedLive = withAuth(LiveMatchCentrePage);
@@ -51,9 +53,13 @@ const router = createBrowserRouter([
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <MatchSocketProvider matchId="demo">
+            <RouterProvider router={router} />
+          </MatchSocketProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   </React.StrictMode>
 );

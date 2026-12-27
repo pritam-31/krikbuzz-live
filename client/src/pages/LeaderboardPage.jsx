@@ -1,4 +1,3 @@
-/** Leaderboard - REST snapshot plus live `leaderboard` WebSocket events. */
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api.js';

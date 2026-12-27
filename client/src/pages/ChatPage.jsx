@@ -1,4 +1,3 @@
-/** Fan Chat (Module 8, polished in Module 11): paginated history + live WS chat + moderation feedback. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';

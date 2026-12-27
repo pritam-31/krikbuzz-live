@@ -1,10 +1,7 @@
-/** Single Axios client: env base URL + JWT from localStorage. */
 import axios from 'axios';
 
 const LAST_SCORE_KEY = 'krikbuzz-last-score';
 
-// `same-origin` (or `/`) is used for the single-service Railway deploy where
-// Express serves both the built frontend and API/WS on one URL.
 const configuredBase = import.meta.env.VITE_API_URL;
 const baseURL = configuredBase === 'same-origin' || configuredBase === '/'
   ? ''
@@ -21,9 +18,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// PWA bonus (Prompt 16): remember the last score snapshot so the offline
-// banner can show "Offline – last known score at <time>" even when the API is
-// on a separate origin from the app shell (local dev / Vercel + Render setup).
 api.interceptors.response.use(
   (response) => {
     const url = response.config?.url || '';

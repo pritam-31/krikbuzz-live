@@ -1,10 +1,3 @@
-/**
- * Shared design-system primitives (Module 11).
- *
- * Every page uses the same dark-navy surfaces, typography, buttons and state
- * components. State roots carry `data-state` so loading / empty / error /
- * unauthorized / forbidden / reconnecting states are explicit and testable.
- */
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 

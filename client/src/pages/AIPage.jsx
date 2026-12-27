@@ -1,11 +1,3 @@
-/**
- * Ask the Match (Module 10, polished in Module 11) - AI Assistant chat UI.
- *
- * Chat-style history, suggested question chips, loading + error states with
- * retry, unauthorized handling and an honest provider badge (AI provider,
- * stats template, or match rules). Answers come from POST /api/matches/demo/ask
- * which is auth-protected.
- */
 import { useEffect, useRef, useState } from 'react';
 import api from '../api.js';
 import {

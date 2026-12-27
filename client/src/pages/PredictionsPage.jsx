@@ -1,10 +1,3 @@
-/**
- * Predictions (Module 7, polished in Module 11)
- *
- * The server decides the only predictable over. The client displays it and
- * submits an explicit innings/over with the chosen run bucket; the API
- * rejects stale, locked or duplicate submissions with 409.
- */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

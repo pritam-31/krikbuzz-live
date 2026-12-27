@@ -1,13 +1,3 @@
-/**
- * Admin Dashboard (Module 11)
- *
- * Admin-only: match state, latestSeq, cycle, connected WebSocket clients,
- * simulator controls (POST /simulate), AI commentary queue stats + fallback
- * count, and recent runtime errors.
- *
- * Fans get a dedicated 403 page; the server also enforces the admin role on
- * both the stats endpoint and simulator actions.
- */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

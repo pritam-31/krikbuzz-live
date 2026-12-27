@@ -1,4 +1,3 @@
-/** Auth context: JWT in memory + localStorage, login/signup, protected routes. */
 import { createContext, useContext, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import api from '../api.js';

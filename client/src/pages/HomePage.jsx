@@ -1,4 +1,3 @@
-/** Home: a live first matchday dashboard. */
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../api.js';

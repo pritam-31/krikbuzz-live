@@ -1,4 +1,3 @@
-/** Offline score banner state (Prompt 16 PWA bonus). */
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api.js';
