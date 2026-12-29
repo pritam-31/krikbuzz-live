@@ -2,6 +2,7 @@
 
 AI-powered real-time cricket match centre built for India AI Open Round 2 (solo, Full Stack track).
 
+
 - **Frontend**: React 18 + Vite + Tailwind + React Router + TanStack Query
 - **Backend**: Node + Express + **native `ws`** (no Socket.IO) + MongoDB/Mongoose
 - **Auth**: JWT + bcryptjs (10 rounds), role-based admin actions
